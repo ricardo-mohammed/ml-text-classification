@@ -4,6 +4,8 @@ Owners: Senay (train_naive_bayes), Ricardo (train_logreg)
 Each person edits ONLY their own function to avoid merge conflicts.
 """
 
+from sklearn.linear_model import LogisticRegression
+
 from src import config
 
 
@@ -38,4 +40,9 @@ def train_logreg(Z_train, y_train):
     Returns:
         A fitted ``LogisticRegression`` model.
     """
-    raise NotImplementedError
+    # Same hyperparameters for Model 2 (SVD) and Model 3 (PCA), so any
+    # performance difference comes from the features, not from the classifier.
+    # max_iter=1000 gives the solver enough iterations to converge.
+    model = LogisticRegression(max_iter=1000, random_state=config.RANDOM_STATE)
+    model.fit(Z_train, y_train)
+    return model

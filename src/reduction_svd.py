@@ -3,6 +3,8 @@
 Owner: Ricardo
 """
 
+from sklearn.decomposition import TruncatedSVD
+
 from src import config
 
 
@@ -23,4 +25,15 @@ def fit_svd(X_train_tfidf, X_test_tfidf, n_components: int = config.N_COMPONENTS
             Z_train: dense array, shape (n_train_docs, n_components).
             Z_test: dense array, shape (n_test_docs, n_components).
     """
-    raise NotImplementedError
+    # TruncatedSVD (unlike PCA) never centers the data, so it accepts the sparse
+    # TF-IDF matrix directly and we never have to densify it.
+    svd = TruncatedSVD(n_components=n_components, random_state=config.RANDOM_STATE)
+
+    # Fit on the TRAINING matrix only: the components (the "topics") must be
+    # learned without seeing the test set, otherwise test information leaks in.
+    Z_train = svd.fit_transform(X_train_tfidf)
+
+    # The test set is only projected onto the components learned from training.
+    Z_test = svd.transform(X_test_tfidf)
+
+    return svd, Z_train, Z_test

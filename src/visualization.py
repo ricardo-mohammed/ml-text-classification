@@ -5,6 +5,9 @@ Owners: Ricardo (plot_svd_variance), Juan (plot_explained_variance),
 Each person edits ONLY their own functions.
 """
 
+import matplotlib.pyplot as plt
+import numpy as np
+
 
 def plot_svd_variance(svd):
     """Plot the explained variance ratio of the SVD components (Step 4).
@@ -18,7 +21,38 @@ def plot_svd_variance(svd):
     Returns:
         The matplotlib Figure.
     """
-    raise NotImplementedError
+    ratios = svd.explained_variance_ratio_
+    components = np.arange(1, len(ratios) + 1)  # label components 1..k, not 0..k-1
+    cumulative = np.cumsum(ratios)              # running total of variance kept
+
+    color = "#0f6b62"  # one hue: both panels show the same quantity (SVD)
+    fig, (ax_each, ax_cum) = plt.subplots(1, 2, figsize=(12, 4.5))
+
+    # Left: how much variance each single component explains.
+    ax_each.bar(components, ratios, color=color, width=0.8)
+    ax_each.set_title("Explained variance per component")
+    ax_each.set_xlabel("Component number")
+    ax_each.set_ylabel("Explained variance ratio")
+
+    # Right: how much variance the first k components explain together.
+    ax_cum.plot(components, cumulative, color=color, linewidth=2)
+    ax_cum.set_title("Cumulative explained variance")
+    ax_cum.set_xlabel("Number of components")
+    ax_cum.set_ylabel("Cumulative explained variance ratio")
+    ax_cum.set_ylim(0, 1)
+    # Mark the final value directly, so the reader sees the total retained.
+    ax_cum.annotate(f"{cumulative[-1]:.1%} with {len(ratios)} components",
+                    xy=(components[-1], cumulative[-1]),
+                    xytext=(-10, 12), textcoords="offset points",
+                    ha="right")
+
+    for ax in (ax_each, ax_cum):
+        ax.grid(True, alpha=0.3)       # light grid: helps reading, stays quiet
+        ax.set_axisbelow(True)         # keep the grid behind the data
+        ax.spines[["top", "right"]].set_visible(False)
+
+    fig.tight_layout()
+    return fig
 
 
 def plot_explained_variance(svd, pca):

@@ -1,26 +1,78 @@
-"""Step 2: convert text into TF-IDF features.
+"""
+TF-IDF feature extraction and analysis.
 
-Owner: Zeynep
+Author: Zeynep
+Group 3 - Machine Learning Final Project
+Dataset: NLTK Movie Reviews
+
+This module converts movie reviews into numerical
+features and analyzes the resulting TF-IDF matrices.
 """
 
+from sklearn.feature_extraction.text import (
+    TfidfVectorizer,
+    ENGLISH_STOP_WORDS
+)
+
 from src import config
+from src.preprocessing import clean_text
 
 
-def build_tfidf(X_train, X_test, max_features: int = config.MAX_FEATURES):
-    """Fit a TF-IDF vectorizer on the training text and transform both sets.
+# ==========================================
+# Stop Word Configuration
+# ==========================================
 
-    The vectorizer is fit on ``X_train`` ONLY. The test set is only transformed,
-    which prevents data leakage. Use lowercase=True and English stop words.
+def get_stop_words():
+    """Preserve meaningful negation words."""
 
-    Args:
-        X_train: Training documents (iterable of strings).
-        X_test: Test documents (iterable of strings).
-        max_features: Maximum vocabulary size.
+    negation_words = {
+        "no", "not", "never", "nor",
+        "cannot", "without"
+    }
 
-    Returns:
-        Tuple ``(vectorizer, X_train_tfidf, X_test_tfidf)`` where the two
-        matrices are scipy sparse matrices of shape (n_docs, max_features) and
-        ``vectorizer`` is the fitted ``TfidfVectorizer`` (needed later to look
-        up vocabulary terms and top-weighted words).
-    """
-    raise NotImplementedError
+    if config.STOP_WORDS == "english":
+        return sorted(ENGLISH_STOP_WORDS - negation_words)
+
+    return config.STOP_WORDS
+
+
+# ==========================================
+# TF-IDF Feature Extraction
+# ==========================================
+
+def build_tfidf(X_train, X_test):
+    """Generate TF-IDF features for training and testing data."""
+
+    vectorizer = TfidfVectorizer(
+        max_features=config.MAX_FEATURES,
+        preprocessor=clean_text,
+        stop_words=get_stop_words()
+    )
+
+    X_train_tfidf = vectorizer.fit_transform(X_train)
+    X_test_tfidf = vectorizer.transform(X_test)
+
+    return vectorizer, X_train_tfidf, X_test_tfidf
+
+
+# ==========================================
+# Feature Analysis
+# ==========================================
+
+def get_feature_info(vectorizer, tfidf_matrix):
+    """Analyze vocabulary size and matrix sparsity."""
+
+    n_documents, n_features = tfidf_matrix.shape
+
+    total_elements = n_documents * n_features
+    nonzero_elements = tfidf_matrix.nnz
+
+    sparsity = 1 - (nonzero_elements / total_elements)
+
+    return {
+        "documents": n_documents,
+        "features": n_features,
+        "vocabulary_size": len(vectorizer.vocabulary_),
+        "nonzero_elements": nonzero_elements,
+        "sparsity_percentage": round(sparsity * 100, 2)
+    }

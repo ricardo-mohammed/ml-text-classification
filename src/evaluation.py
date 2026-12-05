@@ -4,6 +4,16 @@ Owner: Senay
 Build this module first; every other teammate depends on it.
 """
 
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
+
 from src import config
 
 
@@ -11,7 +21,7 @@ def evaluate_model(name: str, model, X_test, y_test, train_time: float = None) -
     """Predict on the test set and compute all required metrics.
 
     Metrics are computed for the positive class (label 1). The confusion matrix
-    comes from ``sklearn.metrics.confusion_matrix`` with the default layout:
+    comes from ``sklearn.metrics.confusion_matrix`` with label order [0, 1]:
     rows = true label, columns = predicted label, so
     ``cm = [[TN, FP], [FN, TP]]``.
 
@@ -27,7 +37,16 @@ def evaluate_model(name: str, model, X_test, y_test, train_time: float = None) -
         Dict with keys: ``name``, ``accuracy``, ``precision``, ``recall``,
         ``f1``, ``cm`` (2x2 numpy array), ``train_time``.
     """
-    raise NotImplementedError
+    predictions = model.predict(X_test)
+    return {
+        "name": name,
+        "accuracy": accuracy_score(y_test, predictions),
+        "precision": precision_score(y_test, predictions, pos_label=1, zero_division=0),
+        "recall": recall_score(y_test, predictions, pos_label=1, zero_division=0),
+        "f1": f1_score(y_test, predictions, pos_label=1, zero_division=0),
+        "cm": confusion_matrix(y_test, predictions, labels=[0, 1]),
+        "train_time": train_time,
+    }
 
 
 def plot_confusion_matrix(cm, title: str, ax=None, class_names=config.CLASS_NAMES):
@@ -47,4 +66,17 @@ def plot_confusion_matrix(cm, title: str, ax=None, class_names=config.CLASS_NAME
     Returns:
         The matplotlib Axes containing the heatmap.
     """
-    raise NotImplementedError
+    if ax is None:
+        _, ax = plt.subplots()
+    sns.heatmap(
+        cm,
+        ax=ax,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        cbar=False,
+        xticklabels=class_names,
+        yticklabels=class_names,
+    )
+    ax.set(xlabel="Predicted Label", ylabel="True Label", title=title)
+    return ax

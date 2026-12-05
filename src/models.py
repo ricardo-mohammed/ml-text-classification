@@ -5,6 +5,7 @@ Each person edits ONLY their own function to avoid merge conflicts.
 """
 
 from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
 
 from src import config
 
@@ -22,7 +23,7 @@ def train_naive_bayes(X_train_tfidf, y_train):
     Returns:
         A fitted ``MultinomialNB`` model.
     """
-    raise NotImplementedError
+    return MultinomialNB().fit(X_train_tfidf, y_train)
 
 
 def train_logreg(Z_train, y_train):

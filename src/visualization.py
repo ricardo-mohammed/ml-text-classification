@@ -8,6 +8,8 @@ Each person edits ONLY their own functions.
 import matplotlib.pyplot as plt
 import numpy as np
 
+from src.evaluation import plot_confusion_matrix
+
 
 def plot_svd_variance(svd):
     """Plot the explained variance ratio of the SVD components (Step 4).
@@ -87,7 +89,11 @@ def plot_confusion_matrices(results: list):
     Returns:
         The matplotlib Figure.
     """
-    raise NotImplementedError
+    fig, axes = plt.subplots(1, len(results), figsize=(5 * len(results), 4), squeeze=False)
+    for ax, result in zip(axes[0], results):
+        plot_confusion_matrix(result["cm"], result["name"], ax=ax)
+    fig.tight_layout()
+    return fig
 
 
 def plot_metrics_comparison(results: list):
@@ -103,4 +109,17 @@ def plot_metrics_comparison(results: list):
     Returns:
         The matplotlib Figure.
     """
-    raise NotImplementedError
+    metrics = ("accuracy", "precision", "recall", "f1")
+    positions = np.arange(len(metrics))
+    bar_width = 0.8 / len(results)
+    fig, ax = plt.subplots(figsize=(11, 5))
+    for index, result in enumerate(results):
+        offset = (index - (len(results) - 1) / 2) * bar_width
+        values = [result[metric] for metric in metrics]
+        bars = ax.bar(positions + offset, values, bar_width, label=result["name"])
+        ax.bar_label(bars, fmt="%.2f", padding=3)
+    ax.set_xticks(positions, ["Accuracy", "Precision", "Recall", "F1"])
+    ax.set(ylabel="Score", ylim=(0, 1.12), title="Model performance on the test set")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=len(results))
+    fig.tight_layout()
+    return fig

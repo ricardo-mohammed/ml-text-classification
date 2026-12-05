@@ -1,45 +1,110 @@
-"""Step 1: load the dataset and create the train/test split.
+"""
+Data loading and preparation.
 
-Owner: Zeynep
+Author: Zeynep
+Group 3 - Machine Learning Final Project
+Dataset: NLTK Movie Reviews
+
+This module handles dataset extraction, validation,
+CSV storage, and stratified train-test splitting.
 """
 
 import pandas as pd
 
+from nltk.corpus import movie_reviews
+from sklearn.model_selection import train_test_split
 from src import config
 
 
-def load_dataset(path: str = config.DATA_PATH) -> pd.DataFrame:
-    """Load the labeled text dataset from a CSV file.
+# ==========================================
+# Dataset Extraction
+# ==========================================
 
-    The CSV must contain two columns:
-        text  -- the raw document (review, email, etc.)
-        label -- integer class, 0 or 1 (1 = positive / the "target" class)
+def export_dataset():
+    """Extract movie reviews and save them as a CSV file."""
 
-    Args:
-        path: Location of the CSV file. Defaults to ``config.DATA_PATH``.
+    records = []
 
-    Returns:
-        DataFrame with columns ``text`` and ``label`` (about 2,000 rows).
+    for category, label in config.LABEL_MAPPING.items():
+        for file_id in movie_reviews.fileids(category):
+            records.append({
+                "text": movie_reviews.raw(file_id),
+                "label": label
+            })
 
-    Raises:
-        FileNotFoundError: If the CSV does not exist at ``path``.
-        ValueError: If the required columns are missing.
-    """
-    raise NotImplementedError
+    df = pd.DataFrame(records)
+
+    validate_dataset(df)
+
+    config.RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    df.to_csv(config.DATA_PATH, index=False, encoding="utf-8")
+
+    return df
 
 
-def split_data(df: pd.DataFrame):
-    """Split the dataset into training and test sets (75% / 25%).
+# ==========================================
+# Dataset Validation
+# ==========================================
 
-    The split is stratified on ``label`` so both sets keep the same class
-    balance, and it uses ``config.RANDOM_STATE`` so every teammate gets the
-    exact same split.
+def validate_dataset(df):
+    """Validate the dataset structure and content."""
 
-    Args:
-        df: DataFrame returned by ``load_dataset``.
+    required_columns = {"text", "label"}
 
-    Returns:
-        Tuple ``(X_train, X_test, y_train, y_test)`` where X holds the raw text
-        (pandas Series) and y holds the integer labels (pandas Series).
-    """
-    raise NotImplementedError
+    if not required_columns.issubset(df.columns):
+        raise ValueError("Dataset must contain text and label columns.")
+
+    if len(df) != config.EXPECTED_SAMPLES:
+        raise ValueError("Unexpected number of movie reviews.")
+
+    if df[["text", "label"]].isnull().any().any():
+        raise ValueError("Dataset contains missing values.")
+
+    if not df["label"].isin(config.LABEL_MAPPING.values()).all():
+        raise ValueError("Dataset contains invalid sentiment labels.")
+
+    if df["text"].str.strip().eq("").any():
+        raise ValueError("Dataset contains empty reviews.")
+
+    class_counts = df["label"].value_counts()
+    expected_count = config.EXPECTED_SAMPLES // len(config.CLASS_NAMES)
+
+    for label in config.LABEL_MAPPING.values():
+        if class_counts.get(label, 0) != expected_count:
+            raise ValueError("Unexpected class distribution.")
+
+
+# ==========================================
+# Dataset Loading
+# ==========================================
+
+def load_dataset():
+    """Load the saved dataset or export it if unavailable."""
+
+    if config.DATA_PATH.exists():
+        df = pd.read_csv(config.DATA_PATH)
+    else:
+        df = export_dataset()
+
+    validate_dataset(df)
+
+    return df
+
+
+# ==========================================
+# Train-Test Split
+# ==========================================
+
+def split_data(df):
+    """Split the dataset while preserving the class distribution."""
+
+    X = df["text"]
+    y = df["label"]
+
+    return train_test_split(
+        X,
+        y,
+        test_size=config.TEST_SIZE,
+        random_state=config.RANDOM_STATE,
+        stratify=y
+    )

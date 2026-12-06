@@ -72,7 +72,29 @@ def plot_explained_variance(svd, pca):
     Returns:
         The matplotlib Figure.
     """
-    raise NotImplementedError
+    # Compare the variance kept by the first k components.
+    fig, ax = plt.subplots(figsize=(9, 5))
+    for reducer, label in (
+        (svd, "SVD (TF-IDF)"),
+        (pca, "PCA (standardized TF-IDF)"),
+    ):
+        cumulative = np.cumsum(reducer.explained_variance_ratio_)
+        components = np.arange(1, len(cumulative) + 1)
+        ax.plot(components, cumulative, linewidth=2, label=label)
+
+    ax.set(
+        title="Cumulative explained variance: SVD and PCA",
+        xlabel="Number of components",
+        ylabel="Cumulative explained variance ratio",
+        ylim=(0, 1),
+    )
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+    # The curves describe different input scales, not classification scores.
+    fig.text(0.5, 0.02, "Different input scales: variance ratios are not directly equivalent.",
+             ha="center", fontsize=9)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    return fig
 
 
 def plot_confusion_matrices(results: list):

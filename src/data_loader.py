@@ -11,7 +11,6 @@ CSV storage, and stratified train-test splitting.
 
 import pandas as pd
 
-from nltk.corpus import movie_reviews
 from sklearn.model_selection import train_test_split
 from src import config
 
@@ -22,6 +21,7 @@ from src import config
 
 def export_dataset():
     """Extract movie reviews and save them as a CSV file."""
+    from nltk.corpus import movie_reviews
 
     records = []
 

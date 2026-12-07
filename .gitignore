@@ -29,3 +29,4 @@ Thumbs.db
 
 # Generated Streamlit model bundle
 artifacts/
+notebooks/scratch_*.ipynb

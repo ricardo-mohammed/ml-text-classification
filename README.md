@@ -2,16 +2,25 @@
 
 Machine Learning Programming, Final Project (Group 3)
 
-**Team:** Ricardo, Juan, Zeynep, Senay
+## Group 3
+
+|        Name         | Student ID |
+| :-----------------: | :--------: |
+|  Ricardo Mohammed   |  7500382   |
+| Senay Teweldebrhan  |  9120588   |
+|   Zeynep Ozdemir    |  9045142   |
+| Juan Camilo Chirivi |  9115141   |
+
+##
 
 We classify movie reviews as positive or negative and compare three models to see
 how dimensionality reduction affects text classification.
 
-| Model | Features | Algorithm | Purpose |
-| --- | --- | --- | --- |
-| Model 1 | TF-IDF | Naive Bayes | Baseline with sparse features |
-| Model 2 | TF-IDF reduced with Truncated SVD | Logistic Regression | Dense features, semantic structure |
-| Model 3 | TF-IDF standardized and reduced with PCA | Logistic Regression | Compare reduction methods |
+| Model   | Features                                 | Algorithm           | Purpose                            |
+| ------- | ---------------------------------------- | ------------------- | ---------------------------------- |
+| Model 1 | TF-IDF                                   | Naive Bayes         | Baseline with sparse features      |
+| Model 2 | TF-IDF reduced with Truncated SVD        | Logistic Regression | Dense features, semantic structure |
+| Model 3 | TF-IDF standardized and reduced with PCA | Logistic Regression | Compare reduction methods          |
 
 The main deliverable is the notebook `notebooks/nlp_final.ipynb`. The reusable code
 lives in `src/`, and the notebook imports it.
@@ -36,11 +45,11 @@ python -m venv .venv
 
 **2. Activate the environment**
 
-| Shell | Command |
-| --- | --- |
-| macOS / Linux | `source .venv/bin/activate` |
-| Windows Git Bash | `source .venv/Scripts/activate` |
-| Windows PowerShell | `.venv\Scripts\Activate.ps1` |
+| Shell              | Command                         |
+| ------------------ | ------------------------------- |
+| macOS / Linux      | `source .venv/bin/activate`     |
+| Windows Git Bash   | `source .venv/Scripts/activate` |
+| Windows PowerShell | `.venv\Scripts\Activate.ps1`    |
 
 **3. Install the packages**
 
@@ -87,23 +96,23 @@ The optional demo adds `app.py`, `APP_GUIDE.md`, `requirements-app.txt`,
 
 ## Who did what
 
-| Member | Work |
-| --- | --- |
-| Zeynep | Data loading, exploration, preprocessing, TF-IDF features (Steps 1–2) |
-| Senay | Naive Bayes baseline, evaluation helpers, three-model comparison (Steps 3 and 8) |
-| Ricardo | Truncated SVD and Logistic Regression (Steps 4–5), notebook assembly, README |
-| Juan | PCA and Logistic Regression (Steps 6–7) |
+| Member  | Work                                                                             |
+| ------- | -------------------------------------------------------------------------------- |
+| Zeynep  | Data loading, exploration, preprocessing, TF-IDF features (Steps 1–2)            |
+| Senay   | Naive Bayes baseline, evaluation helpers, three-model comparison (Steps 3 and 8) |
+| Ricardo | Truncated SVD and Logistic Regression (Steps 4–5), notebook assembly, README     |
+| Juan    | PCA and Logistic Regression (Steps 6–7)                                          |
 
 ## Results
 
 Test-set results (500 reviews, seed 42). The notebook has the full analysis,
 confusion matrices, and discussion.
 
-| Model | Accuracy |
-| --- | --- |
-| Model 1: TF-IDF + Naive Bayes | 79.0% |
-| Model 2: SVD + Logistic Regression | 80.0% |
-| Model 3: PCA + Logistic Regression | 84.0% |
+| Model                              | Accuracy |
+| ---------------------------------- | -------- |
+| Model 1: TF-IDF + Naive Bayes      | 79.0%    |
+| Model 2: SVD + Logistic Regression | 80.0%    |
+| Model 3: PCA + Logistic Regression | 84.0%    |
 
 Results can differ slightly across package versions. The notebook output is the
 authoritative record.

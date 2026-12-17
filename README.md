@@ -111,8 +111,8 @@ confusion matrices, and discussion.
 | Model                              | Accuracy |
 | ---------------------------------- | -------- |
 | Model 1: TF-IDF + Naive Bayes      | 79.0%    |
-| Model 2: SVD + Logistic Regression | 80.0%    |
-| Model 3: PCA + Logistic Regression | 84.0%    |
+| Model 2: SVD + Logistic Regression | 79.2%    |
+| Model 3: PCA + Logistic Regression | 83.6%    |
 
 Results can differ slightly across package versions. The notebook output is the
 authoritative record.

@@ -33,13 +33,13 @@ into 1,500 training and 500 test reviews, stratified by label, with random seed 
 
 ## How to run
 
-You need Python 3.12 (the version the team used) and Git.
+You need Python 3.12 or newer and Git. The team developed on Python 3.12 and has also run the project on 3.14.
 
 **1. Get the code and create a virtual environment**
 
 ```bash
-git clone <repository-url>
-cd <repository-folder>
+git clone https://github.com/ricardo-mohammed/ml-text-classification.git
+cd ml-text-classification
 python -m venv .venv
 ```
 
